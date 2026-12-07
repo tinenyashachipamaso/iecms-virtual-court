@@ -75,9 +75,25 @@ app.get('/api/vsqm/livedata', (req, res) => {
     res.json(dashboardData);
 });
 
+// 5. VSQM ROUTE: Enhanced Admin Login
 app.post('/api/vsqm/login', (req, res) => {
-    if (req.body.username === 'admin' && req.body.password === 'jsc2026') res.json({ success: true, token: 'secure-token-888' });
-    else res.status(401).json({ success: false });
+    const { username, password } = req.body;
+
+    // Define the allowed accounts
+    const allowedAccounts = [
+        { user: 'admin', pass: 'jsc2026' },
+        { user: 'pnjini@jsc.co.za', pass: 'pamela2027' },
+        { user: 'wmngoshi@jsc.co.za', pass: 'ngoshi2027' }
+    ];
+
+    // Check if the credentials match any of the allowed accounts
+    const isAuthenticated = allowedAccounts.some(acc => acc.user === username && acc.pass === password);
+
+    if (isAuthenticated) {
+        res.json({ success: true, token: 'secure-token-888' });
+    } else {
+        res.status(401).json({ success: false, message: 'Invalid credentials' });
+    }
 });
 
 app.post('/api/host/status', (req, res) => {
