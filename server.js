@@ -14,10 +14,9 @@ let liveRooms = {};
 app.post('/create-session', (req, res) => {
     const { caseNumber } = req.body;
     const roomID = uuidv4();
-    const joinLink = `${req.protocol}:
+    const joinLink = req.protocol + '://' + req.get('host') + '/room.html?roomID=' + roomID + '&case=' + encodeURIComponent(caseNumber);
 
-
-    liveRooms[roomID] = { caseNumber: caseNumber, participants: {}, status: 'waiting' };
+    liveRooms[roomID] = { caseNumber: caseNumber, participants: {} };
     res.json({ link: joinLink });
 });
 
@@ -26,14 +25,14 @@ app.post('/api/vsqm/schedule', (req, res) => {
 
     const concurrent = courtRolls.filter(c => c.date === date && c.slot === slot).length;
     if (concurrent >= 15) {
-        return res.status(400).json({ success: false, message: `Capacity Reached! (15/15) sessions already scheduled.` });
+        return res.status(400).json({ success: false, message: 'Capacity Reached! (15/15) sessions already scheduled.' });
     }
 
     const roomID = uuidv4();
-    const joinLink = `${req.protocol}:
+    const joinLink = req.protocol + '://' + req.get('host') + '/room.html?roomID=' + roomID + '&case=' + encodeURIComponent(caseNumber);
 
     courtRolls.push({ id: roomID, caseNumber, judge, court, parties, date, time, slot, joinLink });
-    liveRooms[roomID] = { caseNumber: caseNumber, participants: {}, status: 'waiting' };
+    liveRooms[roomID] = { caseNumber: caseNumber, participants: {} };
 
     res.json({ success: true });
 });
@@ -42,11 +41,8 @@ app.get('/api/vsqm/sessions', (req, res) => res.json(courtRolls));
 
 app.post('/api/vsqm/client-telemetry', (req, res) => {
     const { roomID, userName, latency, jitter, loss, bandwidth } = req.body;
-
     if (liveRooms[roomID]) {
-        liveRooms[roomID].participants[userName] = {
-            name: userName, latency, jitter, loss, bandwidth
-        };
+        liveRooms[roomID].participants[userName] = { name: userName, latency, jitter, loss, bandwidth };
     }
     res.json({ success: true });
 });
@@ -67,34 +63,32 @@ app.get('/api/vsqm/livedata', (req, res) => {
             if (p.latency > 180 || p.loss > 3.0) {
                 p.status = 'Warning';
                 sessionScore -= 20;
-                logs.push({ time: new Date().toLocaleTimeString(), text: `[AI ALERT] "${p.name}" has critical latency (${p.latency}ms). XGBoost predicts stream failure.` });
+                logs.push({ time: new Date().toLocaleTimeString(), text: '[AI ALERT] ' + p.name + ' has critical latency/loss. XGBoost predicts failure.' });
             } else {
                 p.status = 'Optimal';
             }
             finalParticipants.push(p);
         });
 
-        if (sessionScore < 0) sessionScore = 0;
-        dashboardData[roomID] = { title: room.caseNumber, participants: finalParticipants, stabilityScore: sessionScore, diagnostics: logs };
+        dashboardData[roomID] = { title: room.caseNumber, participants: finalParticipants, stabilityScore: Math.max(0, sessionScore), diagnostics: logs };
     }
     res.json(dashboardData);
 });
 
-
 app.post('/api/vsqm/login', (req, res) => {
-    if (req.body.username === 'wmngoshi@jsc.org.com' && req.body.password === 'ngoshi2026') res.json({ success: true, token: 'token' });
+    if (req.body.username === 'admin' && req.body.password === 'jsc2026') res.json({ success: true, token: 'secure-token-888' });
     else res.status(401).json({ success: false });
 });
 
 app.post('/api/host/status', (req, res) => {
     const { roomID, status } = req.body;
-    if(liveRooms[roomID]) liveRooms[roomID].status = status; // Changes to 'active' or 'ended'
+    if(liveRooms[roomID]) liveRooms[roomID].status = status;
     res.json({success: true});
 });
 
 app.get('/api/room/status/:id', (req, res) => {
     const room = liveRooms[req.params.id];
-    res.json({ status: room ? room.status : 'ended' });
+    res.json({ status: room ? (room.status || 'waiting') : 'ended' });
 });
 
-app.listen(PORT, () => console.log(`Unified Server running on port ${PORT}`));
+app.listen(PORT, () => console.log('Server running on port ' + PORT));
