@@ -54,7 +54,6 @@
         .btn-login:hover { opacity: 0.9; }
         .error-msg { color: #ef4444; font-size: 13px; margin-top: 15px; display: none; font-weight: bold; }
 
-        /* Loading spinner */
         .loader { display: none; border: 3px solid #334155; border-top: 3px solid #10b981; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; margin: 0 auto; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
@@ -92,7 +91,7 @@
             const loginBtn = document.getElementById('loginBtn');
             const spinner = document.getElementById('loadingSpinner');
 
-            // Reset UI
+
             errorDiv.style.display = 'none';
             loginBtn.style.display = 'none';
             spinner.style.display = 'block';
@@ -107,13 +106,13 @@
                 const data = await res.json();
 
                 if (data.success) {
-                    // Save the secure token in the browser's memory
+
                     sessionStorage.setItem('vsqm_auth', data.token);
 
-                    // Redirect to the dashboard inside the /vsqm/ folder
+
                     window.location.href = '/vsqm/dashboard.html';
                 } else {
-                    // Show error and restore button
+
                     spinner.style.display = 'none';
                     loginBtn.style.display = 'block';
                     errorDiv.style.display = 'block';
@@ -126,7 +125,6 @@
             }
         }
 
-        // Allow pressing "Enter" to submit
         document.getElementById('password').addEventListener('keypress', function (e) {
             if (e.key === 'Enter') {
                 attemptLogin();

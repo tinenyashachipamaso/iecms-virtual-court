@@ -9,13 +9,11 @@
 <body>
     <div class="top-nav">
         <h2>IECMS Integrated Electronic Case Management System</h2>
-        <!-- SECRET TRAPDOOR TO ADMIN PORTAL -->
         <a href="/loginVSQM.html" target="_blank" style="opacity: 0; padding: 15px 30px; cursor: default; user-select: none;">Secret</a>
     </div>
 
     <div class="main-container" style="flex-direction: column; align-items: center; gap: 20px;">
 
-        <!-- CARD 1: Quick Create -->
         <div class="card">
             <h3>Create New Virtual Session</h3>
             <form id="sessionForm">
@@ -38,24 +36,21 @@
             </div>
         </div>
 
-        <!-- RADAR STATUS (Shows the panel the system is actively polling) -->
         <div style="font-size: 11px; color: #888; font-family: monospace;" id="radarStatus">
             📡 Radar active: Scanning court rolls...
         </div>
 
-        <!-- CARD 2: The 5-Minute Radar -->
         <div class="card" id="upcomingCard" style="display: none; border-left: 5px solid #1e7040;">
             <h3 style="margin-top: 0; color: #1e7040;">🔴 Scheduled Court Rolls Ready</h3>
             <p style="font-size: 12px; color: #666; margin-bottom: 15px;">The following sessions scheduled by the Administration are within the 5-minute window. Please start them to allow participants to join.</p>
             <div id="upcomingList">
-                <!-- Javascript injects cases here -->
+
             </div>
         </div>
 
     </div>
 
     <script>
-        // --- 1. QUICK-CREATE LOGIC ---
         document.getElementById('sessionForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const dateInput = document.getElementById('sessionDate').value;
@@ -81,7 +76,7 @@
             alert("Link copied! (Participants will join as attendees)");
         }
 
-        // --- 2. BULLETPROOF 5-MINUTE RADAR LOGIC ---
+
         async function checkScheduledSessions() {
             try {
                 const res = await fetch('/api/vsqm/sessions');
@@ -91,7 +86,7 @@
                 const upcomingCard = document.getElementById('upcomingCard');
                 const statusText = document.getElementById('radarStatus');
 
-                // Visual heartbeat for the panel
+
                 statusText.innerText = `📡 Radar active: Scanned ${sessions.length} scheduled cases at ${new Date().toLocaleTimeString()}`;
 
                 let html = '';
@@ -99,14 +94,14 @@
                 const now = new Date();
 
                 sessions.forEach(s => {
-                    // Safe Date Parsing
+
                     const sessionDateString = `${s.date}T${s.time}:00`;
                     const sessionTime = new Date(sessionDateString);
 
-                    // Math: Difference in minutes
+
                     const diffMinutes = (sessionTime.getTime() - now.getTime()) / 60000;
 
-                    // Show if it is 5 mins before, or up to 2 hours after start time
+
                     if (diffMinutes <= 5 && diffMinutes >= -120) {
                         hasReadySessions = true;
 

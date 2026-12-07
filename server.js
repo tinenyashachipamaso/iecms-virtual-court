@@ -11,18 +11,16 @@ app.use(express.json());
 let courtRolls = [];
 let liveRooms = {};
 
-// 1. PUBLIC ROUTE: Quick create
 app.post('/create-session', (req, res) => {
     const { caseNumber } = req.body;
     const roomID = uuidv4();
-    const joinLink = `${req.protocol}://${req.get('host')}/room.html?roomID=${roomID}&case=${encodeURIComponent(caseNumber)}`;
+    const joinLink = `${req.protocol}:
 
-    // NEW: Added status 'waiting' so no one can join until host arrives
+
     liveRooms[roomID] = { caseNumber: caseNumber, participants: {}, status: 'waiting' };
     res.json({ link: joinLink });
 });
 
-// 2. VSQM ROUTE: Schedule with Multiple Parties
 app.post('/api/vsqm/schedule', (req, res) => {
     const { caseNumber, judge, court, parties, date, time, slot } = req.body;
 
@@ -32,7 +30,7 @@ app.post('/api/vsqm/schedule', (req, res) => {
     }
 
     const roomID = uuidv4();
-    const joinLink = `${req.protocol}://${req.get('host')}/room.html?roomID=${roomID}&case=${encodeURIComponent(caseNumber)}`;
+    const joinLink = `${req.protocol}:
 
     courtRolls.push({ id: roomID, caseNumber, judge, court, parties, date, time, slot, joinLink });
     liveRooms[roomID] = { caseNumber: caseNumber, participants: {}, status: 'waiting' };
@@ -42,7 +40,6 @@ app.post('/api/vsqm/schedule', (req, res) => {
 
 app.get('/api/vsqm/sessions', (req, res) => res.json(courtRolls));
 
-// 3. CAPTURE REAL DATA FROM THE BROWSER (This fixes the VSQM Dashboard!)
 app.post('/api/vsqm/client-telemetry', (req, res) => {
     const { roomID, userName, latency, jitter, loss, bandwidth } = req.body;
 
@@ -54,7 +51,6 @@ app.post('/api/vsqm/client-telemetry', (req, res) => {
     res.json({ success: true });
 });
 
-// 4. VSQM DASHBOARD: Serve the live data
 app.get('/api/vsqm/livedata', (req, res) => {
     let dashboardData = {};
     for (const roomID in liveRooms) {
@@ -84,15 +80,12 @@ app.get('/api/vsqm/livedata', (req, res) => {
     res.json(dashboardData);
 });
 
-// Admin Login
+
 app.post('/api/vsqm/login', (req, res) => {
     if (req.body.username === 'wmngoshi@jsc.org.com' && req.body.password === 'ngoshi2026') res.json({ success: true, token: 'token' });
     else res.status(401).json({ success: false });
 });
 
-// ==========================================
-// NEW: THE "BOUNCER" ROUTES FOR HOST CONTROLS
-// ==========================================
 app.post('/api/host/status', (req, res) => {
     const { roomID, status } = req.body;
     if(liveRooms[roomID]) liveRooms[roomID].status = status; // Changes to 'active' or 'ended'
